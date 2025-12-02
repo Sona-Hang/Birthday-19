@@ -1,0 +1,534 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  backface-visibility: hidden;
+}
+
+/* Performance optimizations */
+.birthday-button,
+.birthday-button__cake,
+.birthday-message,
+.personalized-message,
+.parallax-element {
+  will-change: transform, opacity;       /* Hint for the browser to optimize animations */
+  transform: translateZ(0);             /* Force GPU acceleration */
+  backface-visibility: hidden;          /* Prevent flickering during 3D transforms */
+  perspective: 1000px;                  /* Improves 3D effects */
+  transform-style: preserve-3d;         /* Preserve 3D space for child elements */
+}
+
+/* Vendor prefixes for older WebKit browsers */
+@supports (-webkit-transform-style: preserve-3d) {
+  .birthday-button,
+  .birthday-button__cake,
+  .birthday-message,
+  .personalized-message,
+  .parallax-element {
+    -webkit-transform: translateZ(0);
+    -webkit-backface-visibility: hidden;
+    -webkit-perspective: 1000px;
+    -webkit-transform-style: preserve-3d;
+  }
+}
+:root {
+  --tongue: #c12115;
+  --pupil: #fff;
+  --icing: #f2f2f2;
+  --stroke: #1a1a1a;
+}
+body {
+  --frosting: hsl(var(--frosting-hue, 0), 100%, 55%);
+  --lightness: 50;
+  --flame: 0;
+  --glow-hue: 40;
+  --glow-saturation: 50;
+  --glow-lightness: 35;
+  --glow-alpha: 0.4;
+  --transparency-alpha: 0;
+  --glow: hsla(var(--glow-hue), calc(var(--glow-saturation) * 1%), calc(var(--glow-lightness) * 1%), var(--glow-alpha));
+  --transparent: hsla(0, 0%, 0%, var(--transparency-alpha));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
+  background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.whitespace {
+  width: 7px;
+}
+.birthday-button {
+  position: relative;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 1;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+/* Focus styles for keyboard navigation */
+.birthday-button:focus-visible {
+  outline: 3px solid #4D90FE;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(77, 144, 254, 0.3);
+  transform: scale(0.62) perspective(1000px) rotateX(0deg) rotateY(0deg) !important;
+}
+.birthday-button__text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-family: sans-serif;
+  font-weight: bold;
+}
+.birthday-button__text .char {
+  display: inline-block;
+  color: hsl(var(--hue, 0), calc(var(--char-sat, 0) * 1%), calc(var(--char-light, 0) * 1%));
+}
+.birthday-button:before {
+  content: '';
+  position: absolute;
+  height: 200px;
+  width: 200px;
+  background: radial-gradient(circle at center, 
+    hsla(var(--glow-hue), 100%, 70%, 0.8) 0%,
+    hsla(var(--glow-hue), 100%, 60%, 0.4) 30%,
+    hsla(var(--glow-hue), 100%, 50%, 0.2) 60%,
+    transparent 100%);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(calc(var(--flame) * 2.5));
+  z-index: 2;
+  filter: blur(10px);
+  opacity: calc(var(--flame) * 0.8);
+  pointer-events: none;
+}
+.birthday-button:after {
+  content: '';
+  height: 20px;
+  width: 300px;
+  position: absolute;
+  background: radial-gradient(ellipse at center, 
+    hsla(var(--glow-hue), 100%, 70%, 0.6) 0%,
+    hsla(var(--glow-hue), 100%, 60%, 0.3) 50%,
+    transparent 100%);
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, -30%) scaleX(calc(var(--flame) * 1.5)) scaleY(calc(var(--flame) * 0.5));
+  filter: blur(10px);
+  opacity: calc(var(--flame) * 0.7);
+  pointer-events: none;
+}
+.birthday-button__button {
+  width: 240px;
+  height: 100px;
+  position: relative;
+  border: 0;
+  background: var(--icing);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.birthday-button__cake {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 0);
+  width: 289.5px;
+  display: none;
+}
+.cake__eye-body {
+  fill: var(--stroke);
+}
+.cake__eye-pupil {
+  fill: var(--pupil);
+}
+.cake__tongue {
+  fill: var(--tongue);
+}
+.cake__mouth-opening {
+  fill: var(--stroke);
+  stroke: var(--stroke);
+}
+.cake__sprinkle {
+  --sprinkle: hsl(var(--sprinkle-hue, 0), 100%, 75%);
+  fill: var(--sprinkle);
+}
+.cake__frosting--start {
+  fill: var(--frosting);
+}
+.cake__frosting--duplicate {
+  fill: var(--frosting);
+}
+.candle__flame {
+  opacity: var(--flame, 0);
+}
+.candle__flame-outer {
+  fill: #ff711f;
+}
+.candle__flame-inner {
+  fill: #edca1d;
+}
+.face__stroke {
+  stroke: var(--stroke);
+}
+.cake__candle:nth-of-type(1) {
+  --flame: 0;
+}
+.cake__candle:nth-of-type(2) {
+  --flame: 0;
+}
+.cake__candle:nth-of-type(3) {
+  --flame: 0;
+}
+label {
+  height: 44px;
+  width: 44px;
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  cursor: pointer;
+}
+label > svg {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+}
+label path {
+  fill: #476b6b;
+}
+label svg:nth-of-type(1) {
+  display: none;
+}
+[type='checkbox'] {
+  height: 0;
+  width: 0;
+  position: absolute;
+  top: 0;
+  left: 100%;
+}
+:checked ~ label svg:nth-of-type(1) {
+  display: block;
+}
+:checked ~ label svg:nth-of-type(2) {
+  display: none;
+}
+.message-container {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  min-height: 100px;
+  margin: 40px auto 0; /* Adjusted top margin */
+  text-align: center;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  z-index: 5;
+}
+
+/* Add 3D effect to message */
+.birthday-message {
+  transform: translateZ(30px);
+  transition: transform 0.3s cubic-bezier(0.2, 0, 0.2, 1), 
+              opacity 0.3s cubic-bezier(0.2, 0, 0.2, 1);
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3), 0 0 10px rgba(255,255,255,0.5);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: subpixel-antialiased;
+}
+
+/* Add parallax container */
+.parallax-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1;
+}
+
+/* Parallax layers */
+.parallax-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+/* Background elements */
+.parallax-bg {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  transform: translateZ(-100px) scale(2);
+}
+
+.parallax-element {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+  opacity: 0.5;
+  z-index: 1;
+}
+
+.birthday-message {
+  display: none; /* hidden at start */
+  font-family: 'Dancing Script', 'Comic Sans MS', cursive, sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  margin: 0 auto;
+  padding: 20px 0;
+  width: 100%;
+  opacity: 0;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  transform: translateY(20px);
+  transition: all 1.2s ease;
+  line-height: 1.2;
+}
+
+.birthday-message .name {
+  display: block;
+  font-size: 3rem;
+  margin-top: 10px;
+  color: #ffff00; /* Bright yellow color */
+  text-shadow: 0 0 10px #ffcc00, 0 0 20px #ffcc00, 0 0 30px #ffcc00;
+  animation: glow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from {
+    text-shadow: 0 0 5px #fff, 0 0 10px #ffcc00, 0 0 15px #ffcc00, 0 0 20px #ffcc00;
+  }
+  to {
+    text-shadow: 0 0 10px #fff, 0 0 20px #ffcc00, 0 0 30px #ffcc00, 0 0 40px #ffcc00;
+  }
+}
+
+.birthday-message.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* fade-in animation */
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Personalized Message Styles */
+.personalized-message {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: rgba(255, 255, 255, 0.95);
+  color: #333;
+  padding: 15px 30px;
+  border-radius: 50px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.5rem;
+  text-align: center;
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.2, 0, 0.2, 1), 
+              opacity 0.5s cubic-bezier(0.2, 0, 0.2, 1);
+  z-index: 1000;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  max-width: 90%;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  pointer-events: none;
+  
+  /* Better text rendering */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
+
+/* Mobile optimizations for touch devices */
+@media (hover: none) and (pointer: coarse), (max-width: 768px) {
+  /* Prevent text size adjustment on mobile */
+  html {
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  
+  /* Disable double-tap zoom */
+  * {
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  }
+  /* Adjust birthday button size for touch */
+  .birthday-button {
+    min-width: 150px;
+    min-height: 80px;
+    transform: scale(0.8) !important;
+    margin: 20px auto !important;
+  }
+
+  .birthday-button:hover {
+    transform: none !important; /* Disable hover on touch */
+  }
+
+  .birthday-button {
+    min-height: 48px;
+    min-width: 48px;
+    padding: 12px 24px;
+  }
+  
+  .birthday-button:active {
+    transform: scale(0.95) !important;
+    transition: transform 0.1s ease;
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  /* Touch feedback */
+  .birthday-button::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.2);
+    opacity: 0;
+    transition: opacity 0.2s;
+    border-radius: 50%;
+  }
+  
+  .birthday-button:active::after {
+    opacity: 1;
+  }
+
+  /* Adjust message container */
+  .message-container {
+    margin: 20px auto !important;
+    padding: 0 15px;
+  }
+
+  /* Adjust birthday message text */
+  .birthday-message {
+    font-size: 1.8rem !important;
+    line-height: 1.3;
+  }
+
+  .birthday-message .name {
+    font-size: 2.2rem !important;
+    margin-top: 5px !important;
+  }
+
+  .personalized-message {
+    font-size: 1rem !important;
+    padding: 8px 16px !important;
+    bottom: 8px !important;
+    max-width: 90% !important;
+    line-height: 1.3 !important;
+    border-radius: 30px !important;
+  }
+
+  /* Disable all hover effects on touch devices */
+  *:hover {
+    transform: none !important;
+  }
+
+  /* Prevent text selection on mobile */
+  * {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+}
+
+/* Tablet and smaller devices */
+@media (max-width: 1024px) {
+  .birthday-button {
+    transform: scale(0.7) !important;
+  }
+}
+
+/* Mobile devices */
+@media (max-width: 768px) {
+  .birthday-message {
+    font-size: 2rem;
+  }
+  
+  .birthday-message .name {
+    font-size: 2.5rem;
+  }
+  
+  .personalized-message {
+    font-size: 1.2rem;
+    padding: 10px 20px;
+    bottom: 10px;
+  }
+  
+  .birthday-button {
+    transform: scale(0.5);
+  }
+}
+
+/* Ensure the cake is centered on all devices */
+.birthday-button {
+  margin: 0 auto;
+  display: block;
+}
+
+/* Extra small devices */
+@media (max-width: 480px) {
+  body {
+    padding: 10px;
+  }
+  
+  .message-container {
+    margin-top: 30px;
+  }
+  
+  .personalized-message {
+    font-size: 1rem !important;
+    padding: 8px 15px !important;
+    bottom: 8px !important;
+    max-width: 90% !important;
+    border-radius: 30px !important;
+    line-height: 1.3;
+  }
+}
